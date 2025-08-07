@@ -2,16 +2,12 @@ package com.vhh.PrescriptionAppBackend.model.entity;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import com.google.auto.value.AutoValue.Builder;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -30,11 +26,13 @@ public class Schedule extends BaseEntity{
     private int status;
     private boolean editted;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name="drug_in_pres_id")
     DrugInPrescription drugInPrescription;
 
     @ManyToOne
     @JoinColumn(name="time_dosage_id")
     Dosage timeDosage;
+    @OneToMany(mappedBy = "schedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<UserDrug> useDrugs = new ArrayList<>();
 }

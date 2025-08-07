@@ -73,6 +73,8 @@ public class JwtTokenFilter extends OncePerRequestFilter {
                 Pair.of(apiPrefix + "/users/register", "POST"),
                 Pair.of(apiPrefix + "/users/login", "POST"), 
                 Pair.of(apiPrefix + "/**", "POST"),
+                Pair.of(apiPrefix + "/**", "DELETE"),
+                Pair.of(apiPrefix + "/**", "PUT"),
                 Pair.of(apiPrefix + "/**", "GET"));
 
 

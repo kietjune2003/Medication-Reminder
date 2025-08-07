@@ -44,7 +44,7 @@ public class ScheduleServiceKiet {
         List<Schedule> schedules = scheduleRepository.findByUserIdAndDate(userId, sqlDate);
 
         List<Schedule> filteredSchedules = schedules.stream()
-                .filter(schedule -> schedule.getStatus() == 0)
+                .filter(schedule -> schedule.getDrugInPrescription().getPrescription().getStatus() == 0)
                 .collect(Collectors.toList());
 
         List<TimeDosageResponseKiet> timeDosageResponsKiets = filteredSchedules.stream()
@@ -52,7 +52,8 @@ public class ScheduleServiceKiet {
                     TimeDosageResponseKiet tdr = new TimeDosageResponseKiet();
                     tdr.setId(schedule.getId());
                     tdr.setTime(schedule.getDate().toLocalTime().toString());
-
+                    tdr.setNote(schedule.getDrugInPrescription().getNote());
+                    tdr.setPrescriptionName(schedule.getDrugInPrescription().getPrescription().getName());
                     DrugResponseKiet drugResponseKiet = new DrugResponseKiet();
                     drugResponseKiet.setName(schedule.getDrugInPrescription().getDrug().getName());
                     drugResponseKiet.setDosage(schedule.getTimeDosage().getDosage());
@@ -181,6 +182,7 @@ public class ScheduleServiceKiet {
 
         return responses;
     }
+
 
 
 }

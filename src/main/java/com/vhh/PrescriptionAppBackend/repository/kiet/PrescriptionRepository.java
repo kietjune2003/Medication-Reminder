@@ -9,4 +9,6 @@ import java.util.List;
 @Repository
 public interface PrescriptionRepository extends JpaRepository<Prescription, Long> {
     List<Prescription> findByUserIdAndStatus(Long userId, Integer status);
+    List<Prescription> findByUserIdAndStatusOrderByCreatedAtDesc(Long userId, int status);
+
 }

@@ -29,6 +29,14 @@ public interface ScheduleRepository extends JpaRepository<Schedule, Long> {
     List<Schedule> findAllByUserIdBeforeOrEqualTodayAndEdittedTrueOrderByDateDesc(@Param("userId") Long userId);
 
 
+    @Query("SELECT s FROM Schedule s " +
+            "JOIN FETCH s.drugInPrescription dip " +
+            "JOIN FETCH dip.prescription p " +
+            "WHERE p.user.id = :userId AND FUNCTION('DATE', s.date) = :date")
+    List<Schedule> findByUserIdAndDateWithPrescription(@Param("userId") Long userId,
+                                                       @Param("date") java.sql.Date date);
+
+
 
 }
 

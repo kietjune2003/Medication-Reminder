@@ -8,6 +8,24 @@ public class TimeDosageResponseKiet {
     private Long id;
     private int status;
     private boolean editted;
+    private String note;
+    private String prescriptionName;
+
+    public String getNote() {
+        return note;
+    }
+
+    public void setNote(String note) {
+        this.note = note;
+    }
+
+    public String getPrescriptionName(String name) {
+        return prescriptionName;
+    }
+
+    public void setPrescriptionName(String prescriptionName) {
+        this.prescriptionName = prescriptionName;
+    }
 
     public boolean isEditted() {
         return editted;

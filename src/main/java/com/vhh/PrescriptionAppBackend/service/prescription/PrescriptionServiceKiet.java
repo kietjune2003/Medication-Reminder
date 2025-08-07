@@ -6,10 +6,13 @@ import com.vhh.PrescriptionAppBackend.model.response.DrugInPrescriptionResponseK
 import com.vhh.PrescriptionAppBackend.model.response.PrescriptionResponseKiet;
 import com.vhh.PrescriptionAppBackend.model.response.ScheduleResponseKiet;
 import com.vhh.PrescriptionAppBackend.repository.kiet.PrescriptionRepository;
+import jakarta.persistence.EntityNotFoundException;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -19,7 +22,7 @@ public class PrescriptionServiceKiet {
     private PrescriptionRepository prescriptionRepository;
 
     public List<PrescriptionResponseKiet> getPrescriptionsByUserIdAndStatus(Long userId, int status) {
-        List<Prescription> prescriptions = prescriptionRepository.findByUserIdAndStatus(userId, status);
+        List<Prescription> prescriptions = prescriptionRepository.findByUserIdAndStatusOrderByCreatedAtDesc(userId, status);
 
         return prescriptions.stream()
                 .map(this::mapToResponse)
@@ -63,6 +66,37 @@ public class PrescriptionServiceKiet {
 
         response.setDrugs(drugs);
         return response;
+    }
+
+    public boolean deletePrescriptionById(Long id, Long userId) {
+        Optional<Prescription> optionalPrescription = prescriptionRepository.findById(id);
+        if (optionalPrescription.isEmpty()) {
+            return false;
+        }
+        Prescription prescription = optionalPrescription.get();
+
+        // Nếu cần kiểm tra userId có quyền xoá
+        if (!prescription.getUser().getId().equals(userId)) {
+            // Có thể ném exception hoặc trả false
+            return false;
+        }
+
+        prescriptionRepository.deleteById(id);
+        return true;
+    }
+
+    @Transactional
+    public void updateStatus(Long prescriptionId, int status, Long userId) {
+        Prescription prescription = prescriptionRepository.findById(prescriptionId)
+                .orElseThrow(() -> new EntityNotFoundException("Prescription not found with id " + prescriptionId));
+
+        // Nếu cần kiểm tra quyền user
+        if (!prescription.getUser().getId().equals(userId)) {
+            throw new SecurityException("User không có quyền cập nhật đơn thuốc này.");
+        }
+
+        prescription.setStatus(status);
+        prescriptionRepository.save(prescription);
     }
 
 }
